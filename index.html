@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First Alliance Bank</title>
+
+  <!-- CSS link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loginOverlay" class="overlay hidden">
+    <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-header">
+        <h2 id="authTitle">Welcome back</h2>
+        <div class="auth-toggle" role="tablist">
+          <button id="showLoginBtn" type="button" class="auth-toggle-btn active" role="tab" aria-selected="true">Sign in</button>
+          <button id="showSignupBtn" type="button" class="auth-toggle-btn" role="tab" aria-selected="false">Create account</button>
+        </div>
+      </div>
+
+      <div id="loginPane">
+        <p>Sign in to view your accounts.</p>
+        <form id="loginForm">
+          <label>
+            <span>Username</span>
+            <input id="loginUsername" autocomplete="username" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="loginPassword" type="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+        <p class="login-hint">Try <strong>user</strong> / <strong>password</strong></p>
+      </div>
+
+      <div id="signupPane" class="hidden">
+        <p>Create a new account to save your data locally.</p>
+        <form id="signupForm">
+          <label>
+            <span>Username</span>
+            <input id="signupUsername" autocomplete="username" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="signupPassword" type="password" autocomplete="new-password" required>
+          </label>
+          <label>
+            <span>Confirm password</span>
+            <input id="signupConfirm" type="password" autocomplete="new-password" required>
+          </label>
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+        <p class="login-hint">
+          Already have an account?
+          <button id="backToLogin" type="button" class="link-btn">Sign in</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <header class="bank-header">
+    <div class="brand">
+      <div class="brand-logo">🏦</div>
+      <div>
+        <h1>First Alliance Bank</h1>
+        <p class="welcome">Welcome, <span id="userFullName">OSEMENE CLARK DESTINY</span></p>
+        <p>Personal Checking • Secure</p>
+      </div>
+    </div>
+
+    <div class="account-summary">
+      <div class="owner-block">
+        <div class="label">Account owner</div>
+        <div id="ownerName" class="sub-label">—</div>
+        <div id="accountNumber" class="sub-label">Acct # 1234 5678 9012</div>
+      </div>
+      <div class="balance-block">
+        <div class="label">Available Balance</div>
+        <div id="balance" class="balance">
+          <span class="loading">Loading…</span>
+        </div>
+      </div>
+      <div class="recent-activity">
+        <div class="label">Recent Activity</div>
+        <div class="stat-value" id="recentActivity">—</div>
+        <div class="stat-meta" id="recentSummary">—</div>
+        <div class="stat-meta" id="last-updated">—</div>
+      </div>
+      <div class="account-actions">
+        <label class="account-select">
+          <span class="visually-hidden">Select account</span>
+          <select id="accountSelect" class="select"></select>
+        </label>
+        <button id="sendBtn" class="btn btn-primary">Send</button>
+        <button id="receiveBtn" class="btn btn-primary">Receive</button>
+        <button id="manageBtn" class="btn btn-secondary">Manage</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="overview">
+      <div class="overview-cards">
+        <div class="stat-card">
+          <div class="stat-title">Available balance</div>
+          <div id="statBalance" class="stat-value">$0.00</div>
+          <div class="stat-meta" id="statUpdated">Updated —</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Last 30 days</div>
+          <div class="stat-value" id="statChange">$0.00</div>
+          <div class="stat-meta" id="statBreakdown">0 in / 0 out</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Pending</div>
+          <div class="stat-value" id="statPending">$0.00</div>
+          <div class="stat-meta">No pending items</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Balance trend (last 30 days)</h2>
+        <canvas id="balanceChart" width="600" height="240" aria-label="Balance history chart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h2>Spending by category</h2>
+        <canvas id="categoryChart" width="600" height="240" aria-label="Spending by category chart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h2>Spending trend (30 days)</h2>
+        <canvas id="spendingTrendChart" width="600" height="240" aria-label="Spending trend chart"></canvas>
+      </div>
+    </section>
+
+    <section class="transactions">
+      <div class="transactions-header">
+        <h2>Transactions</h2>
+        <div class="controls">
+          <input id="searchInput" class="search" type="search" placeholder="Search (desc, name, amount)" aria-label="Search transactions">
+          <select id="filterType" class="select" title="Filter by type">
+            <option value="all">All</option>
+            <option value="credit">Credit</option>
+            <option value="debit">Debit</option>
+            <option value="transfer">Transfer</option>
+          </select>
+          <select id="filterCategory" class="select" title="Filter by category">
+            <option value="all">All categories</option>
+          </select>
+          <button id="exportBtn" class="btn btn-secondary">Export</button>
+          <button id="statementBtn" class="btn btn-secondary">Print statement</button>
+        </div>
+        <div class="transaction-list" id="transactionList" aria-label="Recent transactions">
+          <!-- populated by script -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="fabAddTxn" class="fab" aria-label="Add transaction">＋</button>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h3 id="modalTitle">New Transaction</h3>
+        <button id="closeModal" class="modal-close" aria-label="Close">×</button>
+      </header>
+      <div class="modal-body">
+        <form id="transactionForm">
+          <label>
+            <span>Date</span>
+            <input type="date" id="txDate" required>
+          </label>
+          <label>
+            <span>Description</span>
+            <input type="text" id="txDescription" placeholder="e.g., Grocery, Salary" required>
+          </label>
+          <label>
+            <span>From</span>
+            <input type="text" id="txFrom" placeholder="e.g., Employer, You" required>
+          </label>
+          <label>
+            <span>To</span>
+            <input type="text" id="txTo" placeholder="e.g., Vendor, You" required>
+          </label>
+          <label>
+            <span>Mode</span>
+            <select id="txMode">
+              <option value="normal">Normal</option>
+              <option value="transfer">Transfer</option>
+            </select>
+          </label>
+          <label>
+            <span>Type</span>
+            <select id="txType">
+              <option value="credit">Credit</option>
+              <option value="debit">Debit</option>
+            </select>
+          </label>
+          <div id="transferFields" class="hidden">
+            <label>
+              <span>From account</span>
+              <select id="txFromAccount"></select>
+            </label>
+            <label>
+              <span>To account</span>
+              <select id="txToAccount"></select>
+            </label>
+          </div>
+          <label>
+            <span>Category</span>
+            <select id="txCategory">
+              <option value="Income">Income</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>
+            <span>Amount</span>
+            <input type="number" id="txAmount" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="manageModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h3 id="manageTitle">Account settings</h3>
+        <button id="closeManage" class="modal-close" aria-label="Close">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h4>Add account</h4>
+          <form id="addAccountForm">
+            <label>
+              <span>Account name</span>
+              <input id="newAccountName" placeholder="e.g., Travel Savings" required>
+            </label>
+            <label>
+              <span>Type</span>
+              <select id="newAccountType">
+                <option value="Checking">Checking</option>
+                <option value="Savings">Savings</option>
+              </select>
+            </label>
+            <label>
+              <span>Starting balance</span>
+              <input id="newAccountBalance" type="number" min="0" step="0.01" value="0">
+            </label>
+            <button type="submit" class="btn btn-primary">Add account</button>
+          </form>
+        </div>
+        <div class="settings-section">
+          <h4>Change password</h4>
+          <form id="changePasswordForm">
+            <label>
+              <span>Current password</span>
+              <input id="currentPassword" type="password" required>
+            </label>
+            <label>
+              <span>New password</span>
+              <input id="newPassword" type="password" required>
+            </label>
+            <label>
+              <span>Confirm new password</span>
+              <input id="confirmNewPassword" type="password" required>
+            </label>
+            <button type="submit" class="btn btn-primary">Save password</button>
+          </form>
+        </div>
+        <div class="settings-section">
+          <h4>Recurring transactions</h4>
+          <form id="recurringForm">
+            <label>
+              <span>Description</span>
+              <input id="recurringDescription" placeholder="Monthly rent, subscription" required>
+            </label>
+            <label>
+              <span>Amount</span>
+              <input id="recurringAmount" type="number" step="0.01" min="0" required>
+            </label>
+            <label>
+              <span>Interval</span>
+              <select id="recurringInterval">
+                <option value="monthly">Monthly</option>
+                <option value="weekly">Weekly</option>
+                <option value="daily">Daily</option>
+              </select>
+            </label>
+            <label>
+              <span>Type</span>
+              <select id="recurringType">
+                <option value="debit">Debit</option>
+                <option value="credit">Credit</option>
+              </select>
+            </label>
+            <label>
+              <span>Category</span>
+              <input id="recurringCategory" placeholder="Bills, Income, etc." required>
+            </label>
+            <button type="submit" class="btn btn-primary">Add recurrence</button>
+          </form>
+          <div id="recurringList" class="recurring-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-actions">
+      <button id="logoutBtn" class="btn btn-secondary">Log out</button>
+    </div>
+    <p>Example banking dashboard powered by JavaScript. All data is simulated.</p>
+  </footer>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- JS link -->
+  <script src="script.js"></script>
+</body>
+</html>
